@@ -1,0 +1,217 @@
+<div class="min-h-screen bg-gradient-to-br from-blue-50 to-indigo-100 py-8 px-4">
+  <div class="max-w-7xl mx-auto">
+
+    <!-- Header -->
+    <div class="mb-8 animate-fade-in">
+      <h1 class="text-4xl font-bold text-gray-800 mb-2">🌤️ Weather Dashboard</h1>
+      <p class="text-gray-600">Real-time extreme weather event predictions</p>
+    </div>
+
+    <!-- Loading State -->
+    <div *ngIf="loading" class="flex items-center justify-center py-20">
+      <div class="animate-spin rounded-full h-16 w-16 border-b-4 border-blue-500"></div>
+      <p class="ml-4 text-gray-600">Loading weather data...</p>
+    </div>
+
+    <!-- Error State -->
+    <div *ngIf="error && !loading" class="bg-red-100 border-l-4 border-red-500 text-red-700 p-4 rounded-lg animate-fade-in">
+      <div class="flex items-center">
+        <span class="text-2xl mr-3">⚠️</span>
+        <div>
+          <p class="font-bold">Error</p>
+          <p>{{ error }}</p>
+          <p class="text-sm mt-2">Make sure your FastAPI is running: <code class="bg-red-200 px-2 py-1 rounded">python dashboard_api.py</code></p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Main Dashboard -->
+    <div *ngIf="currentWeather && !loading" class="space-y-6 animate-fade-in">
+
+      <!-- Top Cards Row -->
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+
+        <!-- Risk Level Card -->
+        <div class="bg-white rounded-xl shadow-lg p-6 card-hover">
+          <div class="flex items-center justify-between mb-4">
+            <h3 class="text-lg font-semibold text-gray-700">Risk Level</h3>
+            <span class="text-3xl">{{ getRiskIcon() }}</span>
+          </div>
+
+          <div class="text-center py-4">
+            <div class="text-6xl mb-2">{{ getRiskIcon() }}</div>
+            <div class="text-2xl font-bold uppercase" [ngClass]="getRiskTextColor()">
+              {{ currentWeather.risk_classification.risk_level }}
+            </div>
+            <p class="text-gray-600 mt-2">{{ currentWeather.risk_classification.risk_description }}</p>
+          </div>
+
+          <div class="flex justify-between mt-4 pt-4 border-t">
+            <span class="px-3 py-1 bg-gray-100 rounded-full text-sm">
+              Score: {{ currentWeather.risk_classification.risk_numeric }}/2
+            </span>
+            <span class="px-3 py-1 bg-blue-100 rounded-full text-sm">
+              ID: {{ currentWeather.source_id }}
+            </span>
+          </div>
+        </div>
+
+        <!-- Temperature Card -->
+        <div class="bg-white rounded-xl shadow-lg p-6 card-hover">
+          <div class="flex items-center justify-between mb-4">
+            <h3 class="text-lg font-semibold text-gray-700">Temperature</h3>
+            <span class="text-3xl">🌡️</span>
+          </div>
+
+          <div class="text-center py-4">
+            <div class="text-5xl font-bold text-blue-600">
+              {{ currentWeather.current_temperature | number:'1.1-1' }}°C
+            </div>
+          </div>
+
+          <div class="grid grid-cols-2 gap-4 mt-4 pt-4 border-t">
+            <div class="text-center">
+              <p class="text-gray-500 text-sm">Predicted</p>
+              <p class="text-2xl font-bold text-gray-700">
+                {{ currentWeather.model2_predictions.predicted_temperature | number:'1.1-1' }}°C
+              </p>
+            </div>
+            <div class="text-center">
+              <p class="text-gray-500 text-sm">Confidence</p>
+              <p class="text-2xl font-bold text-green-600">
+                {{ currentWeather.model2_predictions.model_confidence * 100 | number:'1.0-0' }}%
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Conditions Card -->
+        <div class="bg-white rounded-xl shadow-lg p-6 card-hover">
+          <div class="flex items-center justify-between mb-4">
+            <h3 class="text-lg font-semibold text-gray-700">Conditions</h3>
+            <span class="text-3xl">💨</span>
+          </div>
+
+          <div class="grid grid-cols-2 gap-4">
+            <div class="text-center p-3 bg-blue-50 rounded-lg">
+              <p class="text-gray-600 text-sm">Humidity</p>
+              <p class="text-2xl font-bold text-blue-600">
+                {{ currentWeather.current_humidity * 100 | number:'1.0-0' }}%
+              </p>
+            </div>
+            <div class="text-center p-3 bg-green-50 rounded-lg">
+              <p class="text-gray-600 text-sm">Wind</p>
+              <p class="text-2xl font-bold text-green-600">
+                {{ currentWeather.current_wind_speed | number:'1.1-1' }} km/h
+              </p>
+            </div>
+            <div class="text-center p-3 bg-purple-50 rounded-lg">
+              <p class="text-gray-600 text-sm">Pressure</p>
+              <p class="text-2xl font-bold text-purple-600">
+                {{ currentWeather.current_pressure | number:'1.0-0' }} mb
+              </p>
+            </div>
+            <div class="text-center p-3 bg-yellow-50 rounded-lg">
+              <p class="text-gray-600 text-sm">Features</p>
+              <p class="text-2xl font-bold text-yellow-600">
+                {{ currentWeather.model2_predictions.features_used }}
+              </p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Extreme Events Card -->
+      <div class="bg-white rounded-xl shadow-lg p-6 card-hover">
+        <h3 class="text-xl font-semibold text-gray-800 mb-6 flex items-center">
+          <span class="text-2xl mr-2">⚠️</span>
+          Detected Extreme Events
+        </h3>
+
+        <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
+          <!-- Heat Event -->
+          <div class="text-center p-4 rounded-lg transition-all"
+               [ngClass]="currentWeather.model1_predictions.heat_event ? 'bg-red-100 border-2 border-red-400' : 'bg-gray-50'">
+            <div class="text-4xl mb-2">🔥</div>
+            <div class="font-bold" [ngClass]="currentWeather.model1_predictions.heat_event ? 'text-red-600' : 'text-gray-500'">
+              {{ currentWeather.model1_predictions.heat_event ? 'DETECTED' : 'Normal' }}
+            </div>
+            <div class="text-sm text-gray-600 mt-1">
+              {{ currentWeather.model1_predictions.heat_probability * 100 | number:'1.1-1' }}%
+            </div>
+          </div>
+
+          <!-- Cold Event -->
+          <div class="text-center p-4 rounded-lg transition-all"
+               [ngClass]="currentWeather.model1_predictions.cold_event ? 'bg-blue-100 border-2 border-blue-400' : 'bg-gray-50'">
+            <div class="text-4xl mb-2">❄️</div>
+            <div class="font-bold" [ngClass]="currentWeather.model1_predictions.cold_event ? 'text-blue-600' : 'text-gray-500'">
+              {{ currentWeather.model1_predictions.cold_event ? 'DETECTED' : 'Normal' }}
+            </div>
+            <div class="text-sm text-gray-600 mt-1">
+              {{ currentWeather.model1_predictions.cold_probability * 100 | number:'1.1-1' }}%
+            </div>
+          </div>
+
+          <!-- Windy Event -->
+          <div class="text-center p-4 rounded-lg transition-all"
+               [ngClass]="currentWeather.model1_predictions.windy_event ? 'bg-yellow-100 border-2 border-yellow-400' : 'bg-gray-50'">
+            <div class="text-4xl mb-2">💨</div>
+            <div class="font-bold" [ngClass]="currentWeather.model1_predictions.windy_event ? 'text-yellow-600' : 'text-gray-500'">
+              {{ currentWeather.model1_predictions.windy_event ? 'DETECTED' : 'Normal' }}
+            </div>
+            <div class="text-sm text-gray-600 mt-1">
+              {{ currentWeather.model1_predictions.windy_probability * 100 | number:'1.1-1' }}%
+            </div>
+          </div>
+
+          <!-- Low Pressure -->
+          <div class="text-center p-4 rounded-lg transition-all"
+               [ngClass]="currentWeather.risk_classification.detected_events.low_pressure ? 'bg-purple-100 border-2 border-purple-400' : 'bg-gray-50'">
+            <div class="text-4xl mb-2">🌪️</div>
+            <div class="font-bold" [ngClass]="currentWeather.risk_classification.detected_events.low_pressure ? 'text-purple-600' : 'text-gray-500'">
+              {{ currentWeather.risk_classification.detected_events.low_pressure ? 'DETECTED' : 'Normal' }}
+            </div>
+            <div class="text-sm text-gray-600 mt-1">Low Pressure</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- System Info Card -->
+      <div class="bg-white rounded-xl shadow-lg p-6 card-hover">
+        <h3 class="text-xl font-semibold text-gray-800 mb-4 flex items-center">
+          <span class="text-2xl mr-2">🖥️</span>
+          System Information
+        </h3>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4 text-sm">
+          <div class="p-3 bg-gray-50 rounded-lg">
+            <p class="text-gray-500 mb-1">API Timestamp</p>
+            <p class="font-mono text-gray-700">{{ currentWeather.processing_timestamp | date:'dd/MM/yyyy HH:mm:ss' }}</p>
+          </div>
+          <div class="p-3 bg-gray-50 rounded-lg">
+            <p class="text-gray-500 mb-1">Data Timestamp</p>
+            <p class="font-mono text-gray-700">{{ currentWeather.source_timestamp | date:'dd/MM/yyyy HH:mm:ss' }}</p>
+          </div>
+          <div class="p-3 bg-gray-50 rounded-lg">
+            <p class="text-gray-500 mb-1">Spark Processing</p>
+            <p class="font-mono text-gray-700">{{ currentWeather.spark_processing_time | date:'dd/MM/yyyy HH:mm:ss' }}</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Action Buttons -->
+      <div class="flex justify-end space-x-4">
+        <a routerLink="/alerts"
+           class="px-6 py-3 bg-yellow-500 hover:bg-yellow-600 text-white font-semibold rounded-lg shadow-lg transition-all transform hover:scale-105">
+          ⚠️ View Alerts
+        </a>
+        <a routerLink="/history"
+           class="px-6 py-3 bg-blue-500 hover:bg-blue-600 text-white font-semibold rounded-lg shadow-lg transition-all transform hover:scale-105">
+          📊 View History
+        </a>
+      </div>
+    </div>
+
+  </div>
+</div>

@@ -1,0 +1,104 @@
+<div class="min-h-screen bg-gradient-to-br from-yellow-50 to-orange-100 py-8 px-4">
+  <div class="max-w-7xl mx-auto">
+
+    <!-- Header -->
+    <div class="mb-8 animate-fade-in">
+      <h1 class="text-4xl font-bold text-gray-800 mb-2">⚠️ Weather Alerts</h1>
+      <p class="text-gray-600">High-risk weather events detected</p>
+    </div>
+
+    <!-- Loading -->
+    <div *ngIf="loading" class="flex items-center justify-center py-20">
+      <div class="animate-spin rounded-full h-16 w-16 border-b-4 border-yellow-500"></div>
+      <p class="ml-4 text-gray-600">Loading alerts...</p>
+    </div>
+
+    <!-- No Alerts -->
+    <div *ngIf="!loading && alerts.length === 0" class="bg-green-100 border-l-4 border-green-500 p-6 rounded-lg animate-fade-in">
+      <div class="flex items-center">
+        <span class="text-4xl mr-4">✅</span>
+        <div>
+          <h3 class="text-xl font-bold text-green-800">No Active Alerts</h3>
+          <p class="text-green-700">Weather conditions are normal</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Alerts Count -->
+    <div *ngIf="!loading && alerts.length > 0" class="mb-6 animate-fade-in">
+      <div class="bg-yellow-100 border-l-4 border-yellow-500 p-4 rounded-lg">
+        <p class="text-lg font-semibold text-yellow-800">
+          🚨 {{ count }} Active Alert{{ count !== 1 ? 's' : '' }}
+        </p>
+      </div>
+    </div>
+
+    <!-- Alerts Grid -->
+    <div *ngIf="!loading && alerts.length > 0" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 animate-fade-in">
+      <div *ngFor="let alert of alerts" class="bg-white rounded-xl shadow-lg overflow-hidden card-hover">
+
+        <!-- Alert Header -->
+        <div class="p-4 text-white" [ngClass]="getRiskClass(alert.risk)">
+          <div class="flex justify-between items-center">
+            <div class="flex items-center space-x-2">
+              <span class="text-3xl">{{ getRiskIcon(alert.risk) }}</span>
+              <h3 class="text-xl font-bold uppercase">{{ alert.risk }} RISK</h3>
+            </div>
+            <span class="bg-white bg-opacity-30 px-3 py-1 rounded-full text-sm">
+              ID: {{ alert.id }}
+            </span>
+          </div>
+        </div>
+
+        <!-- Alert Body -->
+        <div class="p-6">
+          <div class="grid grid-cols-2 gap-4 mb-4">
+            <div class="text-center p-4 bg-blue-50 rounded-lg">
+              <p class="text-gray-500 text-sm mb-1">Temperature</p>
+              <p class="text-3xl font-bold text-blue-600">
+                {{ alert.temperature | number:'1.1-1' }}°C
+              </p>
+            </div>
+            <div class="text-center p-4 bg-gray-50 rounded-lg">
+              <p class="text-gray-500 text-sm mb-1">Time</p>
+              <p class="text-2xl font-bold text-gray-700">
+                {{ alert.timestamp | date:'HH:mm' }}
+              </p>
+            </div>
+          </div>
+
+          <!-- Description -->
+          <div class="bg-gray-50 p-4 rounded-lg mb-4">
+            <p class="text-gray-700 text-sm">{{ alert.description }}</p>
+          </div>
+
+          <!-- Risk Badge -->
+          <div class="flex justify-center">
+            <span class="px-4 py-2 rounded-full font-semibold" 
+                  [ngClass]="getRiskTextClass(alert.risk)"
+                  [class.bg-red-100]="alert.risk === 'high'"
+                  [class.bg-yellow-100]="alert.risk === 'moderate'">
+              {{ getRiskIcon(alert.risk) }} {{ alert.risk | uppercase }}
+            </span>
+          </div>
+        </div>
+
+        <!-- Alert Footer -->
+        <div class="px-6 py-3 bg-gray-50 border-t">
+          <p class="text-xs text-gray-500">
+            {{ alert.timestamp | date:'dd/MM/yyyy HH:mm:ss' }}
+          </p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Back Button -->
+    <div class="mt-8 animate-fade-in">
+      <a routerLink="/" 
+         class="inline-flex items-center px-6 py-3 bg-blue-500 hover:bg-blue-600 text-white font-semibold rounded-lg shadow-lg transition-all transform hover:scale-105">
+        ← Back to Dashboard
+      </a>
+    </div>
+
+  </div>
+</div>
